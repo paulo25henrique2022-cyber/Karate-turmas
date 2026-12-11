@@ -1,3 +1,9 @@
+v1.8 – 11/12/2026
+- Frequência: 3 bolinhas de advertência em cada aluno (verde, laranja e vermelha), ao lado da barrinha.
+  Toque numa bolinha apagada: ela acende/brilha e abre a janela para registrar data e ocorrência.
+  Toque numa bolinha acesa: mostra o registro e o botão "Retirar advertência".
+- Advertências não mexem em presença nem horas, e entram na cópia de segurança.
+
 v1.7.1 – 27/11/2026
 - Compartilhar (PDF e cópia de segurança): o app tenta abrir a lista de compartilhamento mesmo quando o navegador diz que não dá.
   Se mesmo assim não der, baixa o arquivo e mostra uma janela com o motivo informado pelo celular.

@@ -149,7 +149,7 @@ function telaFreq(app, t) {
       const s = situacao(a, t);
       html += `<div class="card ${s.pronto ? 'pronto' : ''}" onclick="editarAluno('${t}','${a.id}')">
         <div class="linha"><span class="nome grow">${esc(a.nome)}</span>${s.pronto ? '<span class="tag ok">PODE GRADUAR</span>' : ''}</div>
-        <div class="barra"><b style="width:${s.pct}%"></b></div>
+        <div class="linha" style="gap:10px"><div class="barra grow" style="margin:0"><b style="width:${s.pct}%"></b></div>${bolinhas(t, a)}</div>
         <div class="pq">${fmtH(a.horas)} de ${fmtH(s.precisa)} · ${s.pronto ? 'tempo completo ✔' : fi === FX(t).length - 1 && a.horas >= s.precisa ? 'última faixa da lista' : `faltam ${fmtH(s.falta)} (≈ ${s.aulas} aula${s.aulas === 1 ? '' : 's'})`}</div></div>`;
     });
   });
@@ -189,6 +189,42 @@ function excluirAluno(t, id) {
   if (!confirm(`Excluir ${a.nome}? Isso não pode ser desfeito.`)) return;
   D.turmas[t].alunos = D.turmas[t].alunos.filter(x => x.id !== id); salvar(); render();
 }
+// ---------- advertências (v1.8) ----------
+const ADV = [['verde', 'Verde', '#2fae4a'], ['laranja', 'Laranja', '#ff8c1a'], ['vermelha', 'Vermelha', '#e03131']];
+function bolinhas(t, a) {
+  const adv = a.adv || {};
+  return `<span class="advs">${ADV.map(([k, n, c]) => `<button class="adv ${adv[k] ? 'on' : ''}" style="--c:${c}" title="Advertência ${n}" onclick="event.stopPropagation();abrirAdv('${t}','${a.id}','${k}')"></button>`).join('')}</span>`;
+}
+function abrirAdv(t, id, k) {
+  const a = D.turmas[t].alunos.find(x => x.id === id);
+  const [, n, c] = ADV.find(x => x[0] === k);
+  const r = a.adv?.[k];
+  const tit = `<h2><span class="adv on" style="--c:${c};display:inline-block;vertical-align:middle;margin-right:8px"></span>Advertência ${n}</h2><div class="pq" style="margin-bottom:10px">${esc(a.nome)}</div>`;
+  if (r) abrirModal(`${tit}
+    <div class="card"><b>Data:</b> ${dataBR(r.data)}<br><b>Ocorrência:</b><br>${esc(r.texto).replace(/\n/g, '<br>') || '<i>(sem descrição)</i>'}</div>
+    <div class="linha"><button class="btn verm grow" onclick="retirarAdv('${t}','${id}','${k}')">Retirar advertência</button><button class="btn" onclick="fecharModal()">Fechar</button></div>`);
+  else {
+    abrirModal(`${tit}
+      <label class="campo">Data<input id="advData" type="date" value="${hoje()}"></label>
+      <label class="campo">Ocorrência<textarea id="advTexto" rows="4" placeholder="Descreva o ocorrido"></textarea></label>
+      <div class="linha"><button class="btn verde grow" onclick="salvarAdv('${t}','${id}','${k}')">Salvar</button><button class="btn" onclick="fecharModal()">Cancelar</button></div>`);
+    setTimeout(() => $('#advTexto').focus(), 50);
+  }
+}
+function salvarAdv(t, id, k) {
+  const a = D.turmas[t].alunos.find(x => x.id === id);
+  const texto = $('#advTexto').value.trim();
+  if (!texto) return toast('Descreva a ocorrência');
+  a.adv = { ...(a.adv || {}), [k]: { data: $('#advData').value || hoje(), texto } };
+  salvar(); fecharModal(); const y = $('.tela').scrollTop; render(); $('.tela').scrollTop = y; toast('Advertência registrada');
+}
+function retirarAdv(t, id, k) {
+  if (!confirm('Retirar esta advertência? O registro será apagado.')) return;
+  const a = D.turmas[t].alunos.find(x => x.id === id);
+  delete a.adv[k];
+  salvar(); fecharModal(); const y = $('.tela').scrollTop; render(); $('.tela').scrollTop = y; toast('Advertência retirada');
+}
+
 let fxEd = null;
 function editarFaixas(t) { fxEd = { t, lista: FX(t).map(f => ({ ...f, de: FX(t).indexOf(f) })), aula: aulaH(t) }; desenharFaixas(); }
 function lerFaixas() {

@@ -76,3 +76,9 @@ textarea{min-height:90px;resize:vertical}
 .dias-ed{flex-wrap:wrap;gap:6px}
 .dias-ed .btn{flex:1 0 12%;padding:10px 0;min-width:40px}
 .dias-ed .btn.on{background:var(--ouro);color:#1a0f08;border-color:var(--ouro)}
+
+/* v1.8: advertências */
+.advs{display:flex;gap:8px;flex-shrink:0}
+.adv{width:22px;height:22px;border-radius:50%;padding:0;border:2px solid var(--c);background:transparent;opacity:.55;cursor:pointer}
+.adv.on{background:var(--c);opacity:1;box-shadow:0 0 6px var(--c),0 0 14px var(--c);animation:brilho 1.6s ease-in-out infinite}
+@keyframes brilho{50%{box-shadow:0 0 3px var(--c),0 0 6px var(--c)}}
